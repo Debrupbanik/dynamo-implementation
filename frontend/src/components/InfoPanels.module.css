@@ -1,0 +1,178 @@
+.panel {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  min-height: 200px;
+}
+.content {
+  flex: 1;
+  overflow-y: auto;
+}
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 30px 0;
+  opacity: 0.6;
+}
+.emptyIcon { font-size: 28px; }
+.emptyState p {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* Vector Clock */
+.versionTimeline {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.nodeVersions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.nodeLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+}
+.versionEntry {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding-left: 18px;
+}
+.versionDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+.versionInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.clockDisplay {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--accent-cyan);
+}
+.versionValue {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+.totalVersions {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: center;
+  padding-top: 8px;
+  border-top: 1px solid var(--glass-border);
+}
+
+/* Gossip */
+.gossipGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.gossipNode {
+  background: rgba(10, 14, 26, 0.4);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+}
+.gossipNodeHeader {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.gossipNodeId {
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+.gossipMembers {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.memberDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.memberAlive { background: var(--accent-green); }
+.memberDead { background: var(--accent-red); }
+
+/* Merkle */
+.merkleComparisons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.compRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  transition: background 0.2s;
+}
+.compRow.inSync {
+  background: rgba(16, 185, 129, 0.06);
+  border: 1px solid rgba(16, 185, 129, 0.15);
+}
+.compRow.outOfSync {
+  background: rgba(239, 68, 68, 0.06);
+  border: 1px solid rgba(239, 68, 68, 0.15);
+}
+.compNodes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+.compArrow {
+  font-size: 14px;
+}
+
+/* Event Log */
+.eventScroll {
+  max-height: 240px;
+  overflow-y: auto;
+}
+.eventRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(99, 115, 171, 0.06);
+}
+.eventType {
+  flex-shrink: 0;
+  min-width: 80px;
+  text-align: center;
+}
+.eventDetail {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
