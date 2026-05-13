@@ -26,13 +26,13 @@ A **working simulator** of Amazon's Dynamo — the distributed key-value store t
 
 ### Features
 
-- 🔵 **Interactive Hash Ring** — see how consistent hashing distributes keys across nodes with virtual nodes
-- ⚡ **Chaos Engineering** — kill/revive nodes from the dashboard and watch sloppy quorum + hinted handoff in action
-- 🕰️ **Vector Clock Timeline** — visualize version history, causal ordering, and conflict detection
-- 🌳 **Merkle Tree Sync** — see which replicas are in sync vs divergent
-- 🕸️ **Gossip Protocol** — watch how membership info propagates through the cluster
-- ⚙️ **Tunable Quorum (N, R, W)** — change parameters live and observe consistency vs availability tradeoffs
-- 📋 **Operation Tracing** — every GET/PUT shows coordinator selection, preference list, replication, and quorum status
+-  **Interactive Hash Ring** — see how consistent hashing distributes keys across nodes with virtual nodes
+-  **Chaos Engineering** — kill/revive nodes from the dashboard and watch sloppy quorum + hinted handoff in action
+-  **Vector Clock Timeline** — visualize version history, causal ordering, and conflict detection
+-  **Merkle Tree Sync** — see which replicas are in sync vs divergent
+-  **Gossip Protocol** — watch how membership info propagates through the cluster
+-  **Tunable Quorum (N, R, W)** — change parameters live and observe consistency vs availability tradeoffs
+-  **Operation Tracing** — every GET/PUT shows coordinator selection, preference list, replication, and quorum status
 
 ---
 
@@ -167,9 +167,9 @@ Open **http://localhost:3000** — the dashboard connects to the backend automat
 
 1. **PUT data** — type a key like `cart_42` and value like `{"item": "laptop"}`, click PUT
 2. **See replication** — the response shows coordinator, preference list, and which nodes received replicas
-3. **Kill a node** — click the ⚡Kill button on any node in the left sidebar
+3. **Kill a node** — click the Kill button on any node in the left sidebar
 4. **PUT again** — watch sloppy quorum route to a different node and create a hinted handoff
-5. **Revive the node** — click 💚Revive and see hints get delivered back
+5. **Revive the node** — click Revive and see hints get delivered back
 6. **Tune N, R, W** — change quorum parameters in the top bar and observe the tradeoffs
 
 ---
