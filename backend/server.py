@@ -25,6 +25,7 @@ from dynamo.versioning import VectorClock, VersionedObject, Context
 from dynamo.membership import FailureDetector
 from dynamo.anti_entropy import MerkleTree
 from dynamo.reconciliation import syntactic_reconcile
+from dynamo.storage import MemoryStorageEngine, SQLiteStorageEngine
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -43,8 +44,10 @@ class DynamoCluster:
         self.failure_detector = FailureDetector()
         self.killed_nodes: set[str] = set()  # Nodes that are "down"
         self._event_log: list[dict] = []  # Cluster-wide event log
+        self._chaos_task: Optional[asyncio.Task] = None
+        self._chaos_enabled = False
 
-    def add_node(self, node_id: str) -> DynamoNode:
+    def add_node(self, node_id: str, storage_type: str = "memory") -> DynamoNode:
         """Add a new node to the cluster."""
         node_config = DynamoConfig(
             N=self.config.N,
@@ -53,6 +56,10 @@ class DynamoCluster:
             num_virtual_nodes=self.config.num_virtual_nodes,
         )
         node = DynamoNode(node_id=node_id, config=node_config)
+        
+        # Use persistent storage if requested
+        if storage_type == "sqlite":
+            node.storage = SQLiteStorageEngine(node_id=node_id)
 
         # Add to hash ring
         tokens = self.ring.add_node(node_id)
@@ -71,6 +78,9 @@ class DynamoCluster:
         # Register in failure detector
         self.failure_detector.register_node(node_id)
         self.failure_detector.mark_alive(node_id)
+
+        # Start the node's background maintenance tasks
+        asyncio.create_task(node.start(self))
 
         self.nodes[node_id] = node
 
@@ -185,8 +195,20 @@ class DynamoCluster:
         if len(responding_nodes) < self.config.R and all_versions:
             pass  # Still return what we have — availability over consistency
 
-        # Syntactic reconciliation
+        # Step 3: Syntactic reconciliation
         reconciled = syntactic_reconcile(all_versions)
+
+        # Step 4: READ REPAIR (Paper §4.5)
+        # If any node has a stale version, push the reconciled (latest) versions back to it
+        if len(reconciled) > 0:
+            for node_id in healthy_list:
+                if node_id in self.nodes:
+                    node_versions = await self.nodes[node_id].storage.get(key)
+                    # Simple check: if node has fewer versions or different clocks, it might be stale
+                    if node_versions != reconciled:
+                        for obj in reconciled:
+                            await self.nodes[node_id].storage.put(key, obj)
+                        logger.info(f"Read Repair: Fixed stale data for {key} on {node_id}")
 
         # Build context
         context = Context(vector_clocks=[v.clock for v in reconciled])
@@ -415,6 +437,37 @@ class DynamoCluster:
         if len(self._event_log) > 200:
             self._event_log = self._event_log[-200:]
 
+    async def toggle_chaos(self, enabled: bool):
+        """Toggle automated chaos engineering mode."""
+        self._chaos_enabled = enabled
+        if enabled:
+            if not self._chaos_task or self._chaos_task.done():
+                self._chaos_task = asyncio.create_task(self._chaos_loop())
+            self._log_event("chaos_started", {})
+            logger.info("Chaos Mode ENABLED")
+        else:
+            if self._chaos_task:
+                self._chaos_task.cancel()
+            self._log_event("chaos_stopped", {})
+            logger.info("Chaos Mode DISABLED")
+
+    async def _chaos_loop(self):
+        """Randomly kills and revives nodes to simulate a hostile environment."""
+        import random
+        while self._chaos_enabled:
+            await asyncio.sleep(random.uniform(5.0, 15.0))
+            if not self.nodes: continue
+
+            action = random.choice(["kill", "revive"])
+            node_id = random.choice(list(self.nodes.keys()))
+
+            if action == "kill" and node_id not in self.killed_nodes:
+                if len(self.nodes) - len(self.killed_nodes) > 1: # Keep at least one node
+                    self.kill_node(node_id)
+            elif action == "revive" and node_id in self.killed_nodes:
+                self.revive_node(node_id)
+                await self.deliver_hints(node_id)
+
 
 # ============================================================
 # HTTP API Server
@@ -638,6 +691,24 @@ def create_app() -> web.Application:
     app.router.add_get("/api/gossip", get_gossip_state)
     app.router.add_get("/api/events", get_events)
 
+    # Chaos Mode
+    async def post_chaos(request):
+        data = await request.json()
+        await cluster.toggle_chaos(data.get("enabled", False))
+        return web.json_response({"enabled": cluster._chaos_enabled})
+    
+    app.router.add_post("/api/chaos", post_chaos)
+    app.router.add_get("/api/chaos", lambda r: web.json_response({"enabled": cluster._chaos_enabled}))
+
+    async def on_startup(app):
+        # Bootstrap a default cluster with 5 nodes
+        for i in range(5):
+            node_id = f"node_{chr(65 + i)}"  # node_A, node_B, ...
+            cluster.add_node(node_id, storage_type="sqlite")
+        logger.info(f"Cluster initialized with {len(cluster.nodes)} nodes")
+
+    app.on_startup.append(on_startup)
+
     return app
 
 
@@ -646,14 +717,8 @@ if __name__ == "__main__":
 
     app = create_app()
 
-    # Bootstrap a default cluster with 5 nodes
-    for i in range(5):
-        node_id = f"node_{chr(65 + i)}"  # node_A, node_B, ...
-        cluster.add_node(node_id)
-
     host = os.environ.get("HOST", "0.0.0.0")
     port = int(os.environ.get("PORT", 8001))
 
     logger.info(f"Starting Dynamo API server on http://{host}:{port}")
-    logger.info(f"Cluster initialized with {len(cluster.nodes)} nodes")
     web.run_app(app, host=host, port=port)

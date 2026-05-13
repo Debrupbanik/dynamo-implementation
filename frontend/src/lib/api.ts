@@ -48,4 +48,12 @@ export const api = {
   getVersionHistory: (key: string) => request(`/api/versions/${key}`),
   getGossipState: () => request("/api/gossip"),
   getEvents: () => request("/api/events"),
+
+  // Chaos Mode
+  getChaosState: () => request("/api/chaos"),
+  toggleChaos: (enabled: boolean) =>
+    request("/api/chaos", {
+      method: "POST",
+      body: JSON.stringify({ enabled }),
+    }),
 };

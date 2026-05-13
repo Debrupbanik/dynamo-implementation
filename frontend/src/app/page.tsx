@@ -50,13 +50,18 @@ export default function Dashboard() {
   const [highlightedNodes, setHighlightedNodes] = useState<string[]>([]);
   const [newNodeName, setNewNodeName] = useState("");
   const [config, setConfig] = useState({ N: 3, R: 2, W: 2 });
+  const [chaosEnabled, setChaosEnabled] = useState(false);
 
   const fetchCluster = useCallback(async () => {
     try {
-      const data = await api.getClusterState();
+      const [data, chaos] = await Promise.all([
+        api.getClusterState(),
+        api.getChaosState(),
+      ]);
       if (data.error) throw new Error(data.error);
       setCluster(data);
       setConfig(data.config);
+      setChaosEnabled(chaos.enabled);
       setError(null);
     } catch {
       setError("Backend not running. Start with: python3 backend/server.py");
@@ -199,6 +204,16 @@ export default function Dashboard() {
               style={{ width: 50, padding: '6px 8px', textAlign: 'center' }} />
             <button className="btn btn-ghost btn-sm" onClick={handleUpdateConfig}>Apply</button>
           </div>
+          <button 
+            className={`btn btn-sm ${chaosEnabled ? 'btn-danger' : 'btn-ghost'}`}
+            onClick={async () => {
+              const res = await api.toggleChaos(!chaosEnabled);
+              setChaosEnabled(res.enabled);
+              fetchCluster();
+            }}
+          >
+            {chaosEnabled ? "☢️ Chaos Active" : "🛡️ Start Chaos"}
+          </button>
           {error && <span className="badge badge-red">{error}</span>}
           {cluster && (
             <div className={styles.clusterBadges}>

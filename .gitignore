@@ -28,6 +28,9 @@ out/
 .DS_Store
 Thumbs.db
 
+# SQLite Data
+backend/data/
+
 # Build
 dist/
 build/
