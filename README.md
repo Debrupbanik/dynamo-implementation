@@ -260,24 +260,8 @@ dynamo-implementation/
 
 ---
 
-## Deployment
 
-### Backend → Render (Free)
 
-1. Push this repo to GitHub
-2. Go to [render.com](https://render.com) → New Web Service
-3. Connect your GitHub repo, set root directory to `backend`
-4. Render auto-detects the Dockerfile
-5. Set environment variable: `PORT=8001`
-
-### Frontend → Vercel (Free)
-
-1. Go to [vercel.com](https://vercel.com) → Import Project
-2. Set root directory to `frontend`
-3. Add environment variable: `NEXT_PUBLIC_API_URL=https://your-backend.onrender.com`
-4. Deploy
-
----
 
 ## Paper Reference
 
