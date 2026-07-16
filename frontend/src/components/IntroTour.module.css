@@ -1,0 +1,116 @@
+.tourOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  pointer-events: none; /* Clicks pass through to spotlighted targets */
+  background: transparent;
+}
+
+.tourCard {
+  pointer-events: auto; /* Enable clicks inside the popover card */
+  padding: 20px;
+  background: rgba(22, 22, 33, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(141, 125, 202, 0.35);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6), 0 0 30px rgba(141, 125, 202, 0.25);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.stepTitle {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.stepBadge {
+  font-size: 10px;
+  font-family: var(--font-mono);
+  background: rgba(141, 125, 202, 0.2);
+  border: 1px solid var(--accent-purple);
+  color: var(--accent-purple);
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-weight: 700;
+}
+
+.stepDescription {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 12px;
+  margin-top: 4px;
+}
+
+.navGroup {
+  display: flex;
+  gap: 8px;
+}
+
+/* Pointer Arrows */
+.arrow {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  filter: drop-shadow(0 0 4px rgba(141, 125, 202, 0.3));
+}
+
+.arrow-right-of-left-sidebar {
+  left: -10px;
+  top: 30px;
+  border-width: 8px 10px 8px 0;
+  border-color: transparent rgba(22, 22, 33, 0.95) transparent transparent;
+}
+
+.arrow-left-of-right-sidebar {
+  right: -10px;
+  top: 30px;
+  border-width: 8px 0 8px 10px;
+  border-color: transparent transparent transparent rgba(22, 22, 33, 0.95);
+}
+
+.arrow-above-bottom {
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 10px 8px 0 8px;
+  border-color: rgba(22, 22, 33, 0.95) transparent transparent transparent;
+}
+
+.arrow-below-header-right {
+  top: -10px;
+  right: 50px;
+  border-width: 0 8px 10px 8px;
+  border-color: transparent transparent rgba(22, 22, 33, 0.95) transparent;
+}
+
+.arrow-below-header-center {
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 0 8px 10px 8px;
+  border-color: transparent transparent rgba(22, 22, 33, 0.95) transparent;
+}

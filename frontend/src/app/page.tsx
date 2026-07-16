@@ -11,6 +11,7 @@ import {
   MerklePanel,
   EventLogPanel,
 } from "@/components/InfoPanels";
+import IntroTour, { TOUR_STEPS } from "@/components/IntroTour";
 import styles from "./page.module.css";
 
 interface ClusterState {
@@ -64,7 +65,7 @@ const COURSE_STEPS: CourseStep[] = [
   {
     title: "2. The Replica Ring (Replication)",
     concept: "Outstanding! Node F is active. But a single server is a single point of failure. We must replicate! In Dynamo, every write coordinates with N successive physical nodes clockwise along the ring (the Preference List). Let's write some cart data!",
-    goal: "Go to the flashing Operations Console on the right. An entry (key 'cart_1', value 'laptop') is prefilled. Click PUT. Watch the circular ring highlight the coordinator and replication target nodes in violet.",
+    goal: "Go to the flashing Operations Console on the right. An entry (key 'cart_1', value 'shopping_cart') is prefilled. Click PUT. Watch the circular ring highlight the coordinator and replication target nodes in violet.",
     spotlight: "ring",
     validate: (cluster, selectedKey, highlightedNodes) => !!cluster && selectedKey !== "" && highlightedNodes.length > 0,
   },
@@ -136,6 +137,10 @@ export default function Dashboard() {
   const [config, setConfig] = useState({ N: 3, R: 2, W: 2 });
   const [chaosEnabled, setChaosEnabled] = useState(false);
 
+  // Onboarding Intro Tour States
+  const [isTourActive, setIsTourActive] = useState(false);
+  const [tourStep, setTourStep] = useState(0);
+
   // Course Mode States
   const [isCourseMode, setIsCourseMode] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
@@ -188,6 +193,14 @@ export default function Dashboard() {
     }, 3000);
     return () => clearInterval(interval);
   }, [fetchCluster, fetchKeys, fetchVisualizations]);
+
+  // Check if user has already seen the tour on this session
+  useEffect(() => {
+    const hasSeenTour = sessionStorage.getItem("dynamo_seen_tour");
+    if (!hasSeenTour) {
+      setIsTourActive(true);
+    }
+  }, []);
 
   // Task validation logic
   useEffect(() => {
@@ -263,6 +276,26 @@ export default function Dashboard() {
     fetchCluster();
   };
 
+  // Intro Tour Actions
+  const handleTourNext = () => {
+    if (tourStep < TOUR_STEPS.length - 1) {
+      setTourStep((prev) => prev + 1);
+    } else {
+      handleTourFinish();
+    }
+  };
+
+  const handleTourBack = () => {
+    if (tourStep > 0) {
+      setTourStep((prev) => prev - 1);
+    }
+  };
+
+  const handleTourFinish = () => {
+    setIsTourActive(false);
+    sessionStorage.setItem("dynamo_seen_tour", "true");
+  };
+
   // Build ring nodes for visualization
   const ringNodes = cluster
     ? Object.entries(cluster.ring.nodes).map(([id, info], idx, arr) => ({
@@ -273,7 +306,12 @@ export default function Dashboard() {
       }))
     : [];
 
-  const activeSpotlight = isCourseMode ? COURSE_STEPS[currentStep].spotlight : null;
+  // Determine active spotlight focus
+  const activeSpotlight = isTourActive
+    ? TOUR_STEPS[tourStep].spotlight
+    : isCourseMode
+    ? COURSE_STEPS[currentStep].spotlight
+    : null;
 
   // XP Calculations
   const currentXp = currentStep * 100 + (taskCompleted ? 100 : 0);
@@ -285,6 +323,28 @@ export default function Dashboard() {
       : currentXp >= 300
       ? "Systems Architect ⚙️"
       : "Systems Cadet 🤖";
+
+  // Dynamic visual target checks
+  const isNodeKillTarget = isCourseMode && !taskCompleted && currentStep === 4 && !!cluster && cluster.killed_count === 0;
+  const isNodeReviveTarget = isCourseMode && !taskCompleted && currentStep === 4 && !!cluster && cluster.killed_count > 0;
+  const isOperationsPutTarget =
+    (isCourseMode && !taskCompleted && (currentStep === 1 || currentStep === 2)) ||
+    (isTourActive && tourStep === 3);
+  const isAddNodeTarget =
+    (isCourseMode && !taskCompleted && currentStep === 0) ||
+    (isTourActive && tourStep === 2);
+  const isHeaderConfigTarget =
+    (isCourseMode && !taskCompleted && currentStep === 3) ||
+    (isTourActive && tourStep === 5);
+  const isVectorClockTarget =
+    (isCourseMode && !taskCompleted && currentStep === 2) ||
+    (isTourActive && tourStep === 4);
+  const isGossipTarget =
+    (isCourseMode && !taskCompleted && currentStep === 6) ||
+    (isTourActive && tourStep === 4);
+  const isMerkleTarget =
+    (isCourseMode && !taskCompleted && currentStep === 5) ||
+    (isTourActive && tourStep === 4);
 
   if (loading) {
     return (
@@ -298,6 +358,16 @@ export default function Dashboard() {
 
   return (
     <div className={styles.wrapper}>
+      {/* Automatic Welcome Intro Tour Popup */}
+      {isTourActive && (
+        <IntroTour
+          stepIndex={tourStep}
+          onNext={handleTourNext}
+          onBack={handleTourBack}
+          onSkip={handleTourFinish}
+        />
+      )}
+
       {/* Header */}
       <header className={styles.header}>
         <div className={styles.headerLeft}>
@@ -317,7 +387,7 @@ export default function Dashboard() {
             💻 Explore Sandbox
           </button>
           <button 
-            className={`btn btn-sm ${isCourseMode ? "btn-primary" : "btn-ghost"}`}
+            className={`btn btn-sm ${isCourseMode ? "btn-primary" : "btn-ghost"} ${isTourActive && tourStep === 6 ? "game-target" : ""}`}
             onClick={() => {
               setIsCourseMode(true);
               setCurrentStep(0);
@@ -328,7 +398,7 @@ export default function Dashboard() {
         </div>
 
         <div className={styles.headerRight}>
-          <div className={`${styles.configGroup} ${isCourseMode && !taskCompleted && currentStep === 3 ? "game-target" : ""}`}>
+          <div className={`${styles.configGroup} ${isHeaderConfigTarget ? "game-target" : ""}`}>
             <label>N</label>
             <input type="number" className="input" value={config.N} min={1} max={10}
               onChange={(e) => setConfig({ ...config, N: parseInt(e.target.value) || 3 })}
@@ -442,12 +512,12 @@ export default function Dashboard() {
               onReviveNode={handleReviveNode}
               selectedNode={selectedNode}
               onSelectNode={setSelectedNode}
-              isKillTarget={isCourseMode && !taskCompleted && currentStep === 4 && cluster.killed_count === 0}
-              isReviveTarget={isCourseMode && !taskCompleted && currentStep === 4 && cluster.killed_count > 0}
+              isKillTarget={isNodeKillTarget}
+              isReviveTarget={isNodeReviveTarget}
             />
           )}
           
-          <div className={`${styles.addNodeSection} ${isCourseMode && !taskCompleted && currentStep === 0 ? "game-target" : ""}`}>
+          <div className={`${styles.addNodeSection} ${isAddNodeTarget ? "game-target" : ""}`}>
             <input
               className="input"
               placeholder="node_F"
@@ -470,7 +540,7 @@ export default function Dashboard() {
         </aside>
 
         {/* Center — Hash Ring */}
-        <section className={`glass-card ${styles.ringSection} ${activeSpotlight && activeSpotlight !== "ring" ? "dimmed" : ""}`}>
+        <section className={`glass-card ${styles.ringSection} ${activeSpotlight && activeSpotlight !== "ring" ? "dimmed" : ""} ${isTourActive && tourStep === 1 ? "game-target" : ""}`}>
           <HashRingCanvas
             nodes={ringNodes}
             highlightedKey={selectedKey}
@@ -489,7 +559,7 @@ export default function Dashboard() {
             onPut={handlePut}
             lastResult={lastResult}
             allKeys={allKeys}
-            isPutTarget={isCourseMode && !taskCompleted && (currentStep === 1 || currentStep === 2)}
+            isPutTarget={isOperationsPutTarget}
           />
         </aside>
 
@@ -498,15 +568,15 @@ export default function Dashboard() {
           <VectorClockPanel 
             versionData={versionData} 
             selectedKey={selectedKey} 
-            className={`${activeSpotlight && activeSpotlight !== "clock" ? "dimmed" : ""} ${isCourseMode && !taskCompleted && currentStep === 2 ? "game-target" : ""}`}
+            className={`${activeSpotlight && activeSpotlight !== "clock" ? "dimmed" : ""} ${isVectorClockTarget ? "game-target" : ""}`}
           />
           <GossipPanel 
             gossipData={gossipData} 
-            className={`${activeSpotlight && activeSpotlight !== "gossip" ? "dimmed" : ""} ${isCourseMode && !taskCompleted && currentStep === 6 ? "game-target" : ""}`}
+            className={`${activeSpotlight && activeSpotlight !== "gossip" ? "dimmed" : ""} ${isGossipTarget ? "game-target" : ""}`}
           />
           <MerklePanel 
             merkleData={merkleData} 
-            className={`${activeSpotlight && activeSpotlight !== "merkle" ? "dimmed" : ""} ${isCourseMode && !taskCompleted && currentStep === 5 ? "game-target" : ""}`}
+            className={`${activeSpotlight && activeSpotlight !== "merkle" ? "dimmed" : ""} ${isMerkleTarget ? "game-target" : ""}`}
           />
           <EventLogPanel 
             events={cluster?.events || []} 
