@@ -28,7 +28,21 @@ const NODE_COLORS: Record<string, string> = {
 };
 
 function getNodeColor(nodeId: string): string {
-  return NODE_COLORS[nodeId] || `hsl(${hashStr(nodeId) % 360}, 70%, 60%)`;
+  if (NODE_COLORS[nodeId]) return NODE_COLORS[nodeId];
+  
+  // Generate a stable, pleasant hex color from hashStr
+  const hash = hashStr(nodeId);
+  const r = (hash & 0xFF0000) >> 16;
+  const g = (hash & 0x00FF00) >> 8;
+  const b = hash & 0x0000FF;
+  
+  // Keep colors bright and visible on dark background
+  const scale = 120;
+  const rh = Math.min(255, (r % 120) + scale).toString(16).padStart(2, "0");
+  const gh = Math.min(255, (g % 120) + scale).toString(16).padStart(2, "0");
+  const bh = Math.min(255, (b % 120) + scale).toString(16).padStart(2, "0");
+  
+  return `#${rh}${gh}${bh}`;
 }
 
 function hashStr(s: string): number {
