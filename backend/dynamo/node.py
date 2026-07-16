@@ -60,6 +60,14 @@ class DynamoNode:
         # Failure handling (Paper §4.6)
         self.hinted_handoff = HintedHandoffStore()
 
+        # Statistics & Logs
+        self._request_count = 0
+        self._read_count = 0
+        self._write_count = 0
+        self._read_latencies: list[float] = []
+        self._write_latencies: list[float] = []
+        self._operation_log: list[dict] = []
+
         # Background tasks
         self._bg_tasks: list[asyncio.Task] = []
         self._is_running = False

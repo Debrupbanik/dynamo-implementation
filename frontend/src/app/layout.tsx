@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import ShaderGradientBackground from "@/components/ShaderGradientBackground";
 
 export const metadata: Metadata = {
   title: "Dynamo — Distributed Key-Value Store Visualizer",
@@ -22,7 +23,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <ShaderGradientBackground />
+        {children}
+      </body>
     </html>
   );
 }

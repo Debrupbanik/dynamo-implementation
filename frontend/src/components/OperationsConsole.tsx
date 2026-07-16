@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import styles from "./OperationsConsole.module.css";
 
 interface OperationsConsoleProps {
@@ -8,6 +8,8 @@ interface OperationsConsoleProps {
   onPut: (key: string, value: string) => void;
   lastResult: Record<string, unknown> | null;
   allKeys: string[];
+  isPutTarget?: boolean;
+  isGetTarget?: boolean;
 }
 
 export default function OperationsConsole({
@@ -15,9 +17,19 @@ export default function OperationsConsole({
   onPut,
   lastResult,
   allKeys,
+  isPutTarget = false,
+  isGetTarget = false,
 }: OperationsConsoleProps) {
   const [key, setKey] = useState("");
   const [value, setValue] = useState("");
+
+  // Prefill values for guided game quests
+  useEffect(() => {
+    if (isPutTarget && !key) {
+      setKey("cart_1");
+      setValue(JSON.stringify({ items: ["laptop"] }));
+    }
+  }, [isPutTarget, key]);
 
   return (
     <div className={styles.container}>
@@ -49,7 +61,7 @@ export default function OperationsConsole({
 
         <div className={styles.buttons}>
           <button
-            className="btn btn-primary"
+            className={`btn btn-primary ${isGetTarget ? "game-target" : ""}`}
             onClick={() => key && onGet(key)}
             disabled={!key}
             id="get-button"
@@ -57,7 +69,7 @@ export default function OperationsConsole({
             📖 GET
           </button>
           <button
-            className="btn btn-success"
+            className={`btn btn-success ${isPutTarget ? "game-target" : ""}`}
             onClick={() => {
               if (key && value) onPut(key, value);
             }}

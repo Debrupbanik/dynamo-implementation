@@ -27,6 +27,8 @@ interface ClusterStatusProps {
   onReviveNode: (nodeId: string) => void;
   selectedNode: string | null;
   onSelectNode: (nodeId: string) => void;
+  isKillTarget?: boolean;
+  isReviveTarget?: boolean;
 }
 
 export default function ClusterStatus({
@@ -35,6 +37,8 @@ export default function ClusterStatus({
   onReviveNode,
   selectedNode,
   onSelectNode,
+  isKillTarget = false,
+  isReviveTarget = false,
 }: ClusterStatusProps) {
   const nodeList = Object.values(nodes);
   const aliveCount = nodeList.filter((n) => n.is_alive).length;
@@ -71,6 +75,8 @@ export default function ClusterStatus({
               <button
                 className={`btn btn-sm ${
                   node.is_alive ? "btn-danger" : "btn-success"
+                } ${
+                  (node.is_alive && isKillTarget) || (!node.is_alive && isReviveTarget) ? "game-target" : ""
                 }`}
                 onClick={(e) => {
                   e.stopPropagation();

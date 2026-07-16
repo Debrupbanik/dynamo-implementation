@@ -5,12 +5,13 @@ import styles from "./InfoPanels.module.css";
 interface VectorClockPanelProps {
   versionData: Record<string, unknown> | null;
   selectedKey: string;
+  className?: string;
 }
 
-export function VectorClockPanel({ versionData, selectedKey }: VectorClockPanelProps) {
+export function VectorClockPanel({ versionData, selectedKey, className }: VectorClockPanelProps) {
   const data = versionData as { versions_by_node?: Record<string, Array<{clock: Record<string, {counter: number}>; value: string; timestamp: number}>>; total_versions?: number } | null;
   return (
-    <div className={`glass-card ${styles.panel}`}>
+    <div className={`glass-card ${styles.panel} ${className || ""}`}>
       <div className="section-header">
         <h3 className="section-title"><span>Vector Clock Timeline</span></h3>
         {selectedKey && <span className="badge badge-purple">{selectedKey}</span>}
@@ -56,11 +57,12 @@ export function VectorClockPanel({ versionData, selectedKey }: VectorClockPanelP
 
 interface GossipPanelProps {
   gossipData: { nodes?: Record<string, { members?: Record<string, { status: string }> }> } | null;
+  className?: string;
 }
 
-export function GossipPanel({ gossipData }: GossipPanelProps) {
+export function GossipPanel({ gossipData, className }: GossipPanelProps) {
   return (
-    <div className={`glass-card ${styles.panel}`}>
+    <div className={`glass-card ${styles.panel} ${className || ""}`}>
       <div className="section-header">
         <h3 className="section-title"><span>Gossip Protocol</span></h3>
       </div>
@@ -100,11 +102,12 @@ export function GossipPanel({ gossipData }: GossipPanelProps) {
 
 interface MerklePanelProps {
   merkleData: { comparisons?: Array<{ node_a: string; node_b: string; in_sync: boolean; root_hash_a?: string; root_hash_b?: string }> } | null;
+  className?: string;
 }
 
-export function MerklePanel({ merkleData }: MerklePanelProps) {
+export function MerklePanel({ merkleData, className }: MerklePanelProps) {
   return (
-    <div className={`glass-card ${styles.panel}`}>
+    <div className={`glass-card ${styles.panel} ${className || ""}`}>
       <div className="section-header">
         <h3 className="section-title"><span>Merkle Tree Sync</span></h3>
       </div>
@@ -137,11 +140,12 @@ export function MerklePanel({ merkleData }: MerklePanelProps) {
 
 interface EventLogPanelProps {
   events: Array<{ type: string; data: Record<string, unknown>; timestamp: number }>;
+  className?: string;
 }
 
-export function EventLogPanel({ events }: EventLogPanelProps) {
+export function EventLogPanel({ events, className }: EventLogPanelProps) {
   return (
-    <div className={`glass-card ${styles.panel}`}>
+    <div className={`glass-card ${styles.panel} ${className || ""}`}>
       <div className="section-header">
         <h3 className="section-title"><span>Event Log</span></h3>
         <span className="badge badge-blue">{events.length}</span>

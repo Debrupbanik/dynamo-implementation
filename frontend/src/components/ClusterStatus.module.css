@@ -14,7 +14,7 @@
 }
 
 .nodeCard {
-  background: rgba(26, 31, 53, 0.5);
+  background: rgba(22, 22, 33, 0.45);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-md);
   padding: 14px;
@@ -24,12 +24,12 @@
 
 .nodeCard:hover {
   border-color: var(--border-glow);
-  background: rgba(26, 31, 53, 0.8);
+  background: rgba(22, 22, 33, 0.65);
 }
 
 .nodeCard.selected {
-  border-color: var(--accent-blue);
-  box-shadow: 0 0 12px rgba(59, 130, 246, 0.2);
+  border-color: var(--accent-purple);
+  box-shadow: 0 0 12px rgba(141, 125, 202, 0.3);
 }
 
 .nodeCard.dead {

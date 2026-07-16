@@ -2,47 +2,47 @@
 
 :root {
   /* Color System — Dark theme with electric accents */
-  --bg-primary: #0a0e1a;
-  --bg-secondary: #111827;
-  --bg-card: #1a1f35;
-  --bg-card-hover: #222845;
-  --bg-elevated: rgba(30, 38, 66, 0.8);
+  --bg-primary: transparent; /* Translucent to reveal WebGL canvas */
+  --bg-secondary: #121217;
+  --bg-card: rgba(22, 22, 33, 0.55);
+  --bg-card-hover: rgba(28, 28, 43, 0.7);
+  --bg-elevated: rgba(35, 35, 55, 0.85);
 
-  --border-color: rgba(99, 115, 171, 0.2);
-  --border-glow: rgba(99, 179, 237, 0.3);
+  --border-color: rgba(141, 125, 202, 0.18);
+  --border-glow: rgba(141, 125, 202, 0.45);
 
-  --text-primary: #e2e8f0;
-  --text-secondary: #94a3b8;
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
   --text-muted: #64748b;
-  --text-accent: #63b3ed;
+  --text-accent: #8d7dca;
 
   /* Accent Colors */
-  --accent-blue: #3b82f6;
-  --accent-cyan: #22d3ee;
-  --accent-purple: #8b5cf6;
-  --accent-green: #10b981;
-  --accent-red: #ef4444;
-  --accent-amber: #f59e0b;
-  --accent-pink: #ec4899;
+  --accent-blue: #606080;
+  --accent-cyan: #38bdf8;
+  --accent-purple: #8d7dca;
+  --accent-green: #34d399;
+  --accent-red: #f87171;
+  --accent-amber: #fbbf24;
+  --accent-pink: #f472b6;
 
   /* Gradients */
-  --gradient-primary: linear-gradient(135deg, #3b82f6, #8b5cf6);
-  --gradient-success: linear-gradient(135deg, #10b981, #22d3ee);
-  --gradient-danger: linear-gradient(135deg, #ef4444, #ec4899);
-  --gradient-ring: conic-gradient(from 0deg, #3b82f6, #8b5cf6, #ec4899, #22d3ee, #10b981, #3b82f6);
+  --gradient-primary: linear-gradient(135deg, #606080, #8d7dca);
+  --gradient-success: linear-gradient(135deg, #34d399, #38bdf8);
+  --gradient-danger: linear-gradient(135deg, #f87171, #f472b6);
+  --gradient-ring: conic-gradient(from 0deg, #606080, #8d7dca, #f472b6, #38bdf8, #34d399, #606080);
 
   /* Glassmorphism */
-  --glass-bg: rgba(26, 31, 53, 0.7);
-  --glass-border: rgba(99, 115, 171, 0.15);
-  --glass-blur: 16px;
+  --glass-bg: rgba(22, 22, 33, 0.5);
+  --glass-border: rgba(141, 125, 202, 0.15);
+  --glass-blur: 24px;
 
   /* Shadows */
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
-  --shadow-glow-blue: 0 0 20px rgba(59, 130, 246, 0.3);
-  --shadow-glow-green: 0 0 20px rgba(16, 185, 129, 0.3);
-  --shadow-glow-red: 0 0 20px rgba(239, 68, 68, 0.3);
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.6);
+  --shadow-glow-blue: 0 0 25px rgba(141, 125, 202, 0.35);
+  --shadow-glow-green: 0 0 25px rgba(52, 211, 153, 0.3);
+  --shadow-glow-red: 0 0 25px rgba(248, 113, 113, 0.3);
 
   /* Spacing */
   --radius-sm: 8px;
@@ -76,10 +76,7 @@ body::before {
   left: 0;
   right: 0;
   bottom: 0;
-  background:
-    radial-gradient(ellipse at 20% 50%, rgba(59, 130, 246, 0.08) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 20%, rgba(139, 92, 246, 0.06) 0%, transparent 50%),
-    radial-gradient(ellipse at 50% 80%, rgba(34, 211, 238, 0.04) 0%, transparent 50%);
+  background: radial-gradient(circle at center, transparent 35%, rgba(10, 10, 15, 0.75) 100%);
   pointer-events: none;
   z-index: 0;
 }
@@ -90,7 +87,7 @@ body::before {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--bg-primary);
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
   background: var(--border-color);
@@ -114,6 +111,7 @@ body::before {
 .glass-card:hover {
   border-color: var(--border-glow);
   box-shadow: var(--shadow-lg), var(--shadow-glow-blue);
+  transform: translateY(-2px);
 }
 
 /* ============ Status Indicators ============ */
@@ -420,4 +418,30 @@ body::before {
   font-weight: 600;
   font-family: var(--font-mono);
   color: var(--text-primary);
+}
+
+/* Dimming & Spotlight Focus for Guided Course Mode */
+.dimmed {
+  opacity: 0.35 !important;
+  filter: blur(1px) grayscale(30%) !important;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+/* Pulsing Neon Targets for Game Tour */
+@keyframes pulse-neon-pink {
+  0%, 100% {
+    border-color: rgba(244, 114, 182, 0.4);
+    box-shadow: 0 0 8px rgba(244, 114, 182, 0.2);
+  }
+  50% {
+    border-color: rgba(244, 114, 182, 1);
+    box-shadow: 0 0 20px rgba(244, 114, 182, 0.7);
+  }
+}
+
+.game-target {
+  animation: pulse-neon-pink 1.5s infinite !important;
+  border-width: 2px !important;
+  border-style: solid !important;
+  position: relative;
 }
